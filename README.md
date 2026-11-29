@@ -6,7 +6,7 @@
 No process injection · No memory editing · Effects last only for the current session</p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.2-brightgreen?style=flat-square" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.3-brightgreen?style=flat-square" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey?style=flat-square" alt="Platform">
   <img src="https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat-square&amp;logo=powershell&amp;logoColor=white" alt="PowerShell">
@@ -48,7 +48,7 @@ It is built entirely from PowerShell scripts plus the game's built-in `deathfort
 <div align="center">
   <img src="docs/panel.png" alt="DR2C Trainer panel" width="420">
   <br>
-  <em>Three auto-maintained checkboxes, one-click action buttons and a live log.</em>
+  <em>One-click actions, three auto-maintained options, the item picker and a live log.</em>
 </div>
 
 ---
@@ -89,15 +89,23 @@ Functions without a hotkey live on the panel as one-click buttons.
 
 | Panel button | Effect |
 | --- | --- |
+| **Spawn item…** | Opens the full list of 250 weapons / items with search. Select one, then click **Spawn on character** (double-click or Enter also works) |
 | Weapons never break | Current weapons of the whole team never wear out (click again after switching weapons) |
 | No stamina + clear fatigue | Swinging weapons costs no stamina, and clears the **TIRED** status of the whole team |
 | One-hit kill | Current weapons of the whole team one-shot enemies |
 | Max team morale | Raises every member's morale to the cap |
-| Chassis: on/off | Independent chassis guard toggle |
-| Engine: on/off | Independent engine guard toggle |
+| Car durability | Chassis and engine locked at max together (checkbox) |
+| Chassis / Engine | Two inline toggles next to **Car durability** for using one guard on its own; the checkbox follows their state |
 | Zombo Points +999 | One-shot grant of 999 points (writes `gstats.save`) |
 | Everything on | Same as `Ctrl+0` (Zombo Points excluded) |
 | Stop all | Unchecks the auto-maintained options and turns the car guards off |
+
+### Item spawner
+
+- The list contains all 250 weapon definitions (numeric id, Chinese name, English tag); search matches any of them.
+- **Inside a mission** the item is dropped at the controlled character's feet and follows the normal pickup rules.
+- **On the road or in camp** there is no ground item, so it goes into the first empty weapon slot of the team leader; when all three slots are full, slot C is replaced.
+- Before a run has started nothing is spawned and the game shows `START A RUN FIRST`. Id 0 (bare hands) has no object and is ignored.
 
 > Panel buttons are executed through the game's own console, which briefly appears on click. This is how they work without occupying `Ctrl+4`~`Ctrl+9`.
 

@@ -1,5 +1,5 @@
 \ ============================================================
-\  DR2C CHEAT - hack.df  (v0.1.2)
+\  DR2C CHEAT - hack.df  (v0.1.3)
 \  Installed at: deathforth\hack\hack.df
 \  Loaded by boot.df via: load? hack/hack.df
 \
@@ -14,7 +14,8 @@
 \
 \  Hotkeys: Ctrl+0 all / Ctrl+1 resources / Ctrl+2 heal /
 \           Ctrl+3 car durability (chassis + engine).  4-9 are left free.
-\  Everything else is a panel button (sent through the game console).
+\  Everything else is a panel button (sent through the game console),
+\  including the item spawner:  <weapon-id> cheat-item
 \
 \  Effects are session-only EXCEPT the Zombo Points grant, which is
 \  meant to be kept and therefore writes gstats.save on purpose.
@@ -42,14 +43,14 @@
 ;
 ' cheat-heal 2 hotkey!
 
-\ ---------- Ctrl+3 : weapon never breaks (whole team) ----------
+\ ---------- panel button : weapon never breaks (whole team) ----------
 : nobreak-one ( ch -- )
     dup .thing@ 0= if drop exit then
     .thing@ weapondef{ dup .wielded sel 0 melee_break_scale! } drop
 ;
 : cheat-nobreak ' nobreak-one foreach-team-char ;
 
-\ ---------- Ctrl+4 : no stamina + clear the TIRED status ----------
+\ ---------- panel button : no stamina + clear the TIRED status ----------
 \ Zero the weapon's stamina multiplier, clear current weapon fatigue,
 \ and clear the character TIRED status (MOD_TIRED) for the whole team.
 : nostam-one ( ch -- )
@@ -64,7 +65,7 @@
     ' untired foreach-team-char
 ;
 
-\ ---------- Ctrl+5 : one hit kill (whole team) ----------
+\ ---------- panel button : one hit kill (whole team) ----------
 \ Weapon power drives the instakill roll: 2.5 PWR is about an
 \ 80% instakill against a 5 HP zombie, so 10 is a guaranteed kill.
 : ohk-one ( ch -- )
@@ -197,6 +198,32 @@ last to main-event-do-title
     STAT_MORALE rot .stat+
 ;
 : cheat-morale ' mormax-one foreach-team-char ;
+
+\ ---------- panel button : spawn one item for the player ----------
+\  <weapon-id> cheat-item      (the panel sends one line per pick)
+\  Inside a mission the weapon is spawned as a real world object on the
+\  player, so the normal pickup rules apply. Outside a mission (road /
+\  camp) there is nothing to drop onto, so it goes into the first empty
+\  weapon slot of the team leader instead. Id 0 is bare hands: no object.
+: item-to-slot ( id -- )
+    dup pchar .weapona@ 0= if pchar .weapona! drop exit then
+    dup pchar .weaponb@ 0= if pchar .weaponb! drop exit then
+    pchar .weaponc!
+;
+: cheat-item ( id -- )
+    dup 0= if drop "NOTHING TO SPAWN" msg exit then
+    mission? if
+        player 0= if drop "NO ACTIVE CHARACTER" msg exit then
+        weapon
+        lt to-me
+        -1 lt .vel.z!
+        goodfx "ITEM DROPPED" msg
+    else
+        team-count 0= if drop "START A RUN FIRST" msg exit then
+        item-to-slot
+        goodfx "ITEM ADDED TO WEAPON SLOTS" msg
+    then
+;
 
 \ ---------- Ctrl+0 : everything at once ----------
 \ Zombo Points are deliberately left out: that is a one-shot grant that

@@ -6,7 +6,7 @@
 不注入进程 · 不修改内存 · 效果仅在当前游戏会话内有效</p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.2-brightgreen?style=flat-square" alt="版本"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.3-brightgreen?style=flat-square" alt="版本"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="许可"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey?style=flat-square" alt="平台">
   <img src="https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat-square&amp;logo=powershell&amp;logoColor=white" alt="PowerShell">
@@ -48,7 +48,7 @@
 <div align="center">
   <img src="docs/panel.png" alt="DR2C Trainer 面板" width="420">
   <br>
-  <em>三个自动保持的勾选项、一组一键按钮，以及实时日志。</em>
+  <em>一键操作、三个自动保持项、物品刷取与实时日志。</em>
 </div>
 
 ---
@@ -89,15 +89,23 @@
 
 | 面板按钮 | 作用 |
 | --- | --- |
+| **刷物品…** | 打开全部 250 件武器 / 物品的列表，可按名称、英文标签或编号搜索；选中后点「刷到主控角色」（双击或回车同样有效） |
 | 武器永不损坏 | 全队当前武器不磨损（换武器后再点一次） |
 | 不耗体力 + 清疲劳 | 挥武器不耗体力，并清除全队 **疲劳（TIRED）** 状态 |
 | 一击必杀 | 全队当前武器一击必杀 |
 | 全体士气拉满 | 所有队员士气拉到上限 |
-| 底盘：开/关 | 单独开关底盘保护 |
-| 引擎：开/关 | 单独开关引擎保护 |
+| 载具耐久 | 底盘和引擎一起锁满（勾选项） |
+| 底盘 / 引擎 | 「载具耐久」右侧的两个独立开关，可单独开关；复选框会跟随它们的状态 |
 | 佐博点 +999 | 单次加 999 佐博点（写入 `gstats.save`） |
 | 一键全开 | 等同 `Ctrl+0`（不含佐博点） |
 | 全部停止 | 取消自动保持的勾选，并关闭载具保护 |
+
+### 刷物品
+
+- 列表包含全部 250 件武器 / 物品（数值 id、中文名、英文标签），搜索三者任一即可。
+- **任务中**物品会生成在主控角色脚下，遵循正常拾取规则。
+- **道路 / 营地**没有地面物品，因此放进主控的空武器槽；三个槽都满时替换 C 槽。
+- 尚未开局时不会生成，游戏内提示 `START A RUN FIRST`；编号 0（空手）没有实体物品，会被忽略。
 
 > 面板按钮通过游戏自带控制台执行，点击时控制台会短暂出现——这是它们不占用 `Ctrl+4`~`Ctrl+9` 的代价。
 
