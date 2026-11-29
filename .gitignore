@@ -11,6 +11,9 @@ selftest.flag
 *.7z
 *.rar
 
+# 公开仓库不发布 agent 协作说明（仅本地使用）
+/AGENTS.md
+
 # 系统与编辑器杂物
 Thumbs.db
 desktop.ini
