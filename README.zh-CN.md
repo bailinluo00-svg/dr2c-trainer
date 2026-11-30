@@ -6,7 +6,7 @@
 不注入进程 · 不修改内存 · 效果仅在当前游戏会话内有效</p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.3-brightgreen?style=flat-square" alt="版本"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.4-brightgreen?style=flat-square" alt="版本"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="许可"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey?style=flat-square" alt="平台">
   <img src="https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=flat-square&amp;logo=powershell&amp;logoColor=white" alt="PowerShell">

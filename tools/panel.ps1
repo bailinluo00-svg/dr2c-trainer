@@ -418,7 +418,7 @@ public class DR2CTrainer : Form
 
     public DR2CTrainer()
     {
-        Text = "DR2C Trainer v0.1.3";
+        Text = "DR2C Trainer v0.1.4";
         ClientSize = new Size(470, 700);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -435,7 +435,7 @@ public class DR2CTrainer : Form
         lblTitle.SetBounds(16, 12, 340, 26);
 
         lblVer = new Label();
-        lblVer.Text = "v0.1.3";
+        lblVer.Text = "v0.1.4";
         lblVer.TextAlign = ContentAlignment.MiddleRight;
         lblVer.Font = new Font("Microsoft YaHei UI", 8.25f);
         lblVer.ForeColor = Color.FromArgb(132, 136, 150);
