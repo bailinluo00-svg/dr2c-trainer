@@ -238,3 +238,139 @@ last to main-event-do-title
     cheat-car
 ;
 ' cheat-all 0 hotkey!
+
+\ ---------- scrolling text landing (for the MCP side) ----------
+\ The driving screen keeps a scrolling text log in the bottom-left corner.
+\ The console can only read the newest line (blurbtext@), so this code samples
+\ that word and appends every change to a plain text file, which lets the MCP
+\ side read the lines that already scrolled by.
+\
+\ This build does not dispatch main-event-road-tick while driving (checked with
+\ a heartbeat probe) and exposes no per-frame callback to Deathforth code, so the
+\ sampling points are the callbacks that do arrive: road start, road periodic
+\ (once per road event, roughly every 2-8 seconds), driving resume, road end and
+\ CYOA start (the city card). A line that appears and is replaced between two of
+\ those callbacks can still be missed. Each sample is one native blurbtext@ read
+\ plus one string compare, and the file is rewritten only when the text changed.
+\
+\ Output file (same folder as gstats.save, the name is new so no save file is
+\ ever touched):
+\   %APPDATA%\.madgarden\DR2C\dr2c-blurb.log
+\
+\ Format: one ASCII line per new blurb, LF line endings, oldest first.
+\ The first line is a "#" header the MCP side can skip.
+\ Bytes outside printable ASCII (the game's colour codes) become "?".
+\ The file is trimmed back to the last 30000 bytes after passing 60000 bytes.
+"dr2c-blurb.log" constant BLURB_LOG_NAME
+: BLURB_LOG_FILE savename-prefix BLURB_LOG_NAME .. ;
+
+\ printable ASCII only, everything else -> "?"
+: blurb-log-clean args( src )
+    "" <- src $len for
+        <- src <- src $len i - $asc
+        dup 32 < over 126 > or if drop 63 then
+        $chr $cat
+    next
+;
+
+: blurb-log-trim args( text )
+    <- text $len 60000 > if
+        <- text <- text $len 30000 - 30000 $mid
+    else
+        <- text
+    then
+;
+
+\ Last line of the file: everything after the final LF, or the whole text when it
+\ has no LF yet. Used instead of a stored copy, because a string kept in a value
+\ does not behave when it comes from blurbtext@.
+: blurb-log-tail args( text )
+    <- text $len for
+        <- text i 1- $asc 10 = if
+            <- text i <- text $len i - $mid exit
+        then
+    next
+    <- text
+;
+
+\ Create the file with a header on the first sample, so every later read has
+\ something to compare against. An existing log is left untouched.
+0 value blurb-log-ready
+
+: blurb-log-init
+    BLURB_LOG_FILE $sread if drop else
+        strbuf-clear
+        "# dr2c blurb log - one ASCII line per scrolling message, oldest first" $strbuf-cat
+        BLURB_LOG_FILE $strbuf-write
+    then
+;
+
+\ One sample, start to finish, with the line held in a local: strings that sit on
+\ the data stack are overwritten by the allocations that $sread/$mid make.
+: blurb-log-save args( line )
+    <- line $len 0= if exit then
+    BLURB_LOG_FILE $sread if
+        blurb-log-tail <- line $=
+        if exit then
+    then
+    BLURB_LOG_FILE $sread if
+        blurb-log-trim LF $chr $cat
+    else
+        ""
+    then
+    <- line $cat
+    strbuf-clear $strbuf-cat
+    BLURB_LOG_FILE $strbuf-write
+;
+
+\ Everything below keeps the text in locals: "dup" and friends return 0 for a
+\ string handle, so the string is never duplicated on the data stack.
+: blurb-log-sample args( raw )
+    <- raw $len 0= if exit then
+    <- raw 0 <- raw $len $mid
+    blurb-log-clean
+    blurb-log-save
+;
+
+: blurb-log-tick
+    blurb-log-ready 0= if
+        blurb-log-init
+        1 to blurb-log-ready
+    then
+    blurbtext@ blurb-log-sample
+;
+
+: blurb-log-hook amend main-event-road-tick
+    blurb-log-tick
+;
+last to main-event-road-tick
+
+\ The periodic callback is the only one that fires while the car is driving, so it
+\ carries most of the samples.
+: blurb-log-periodic amend main-event-road-periodic
+    blurb-log-tick
+;
+last to main-event-road-periodic
+
+: blurb-log-resume amend main-event-road-resume
+    blurb-log-tick
+;
+last to main-event-road-resume
+
+\ The line a trip leaves behind is still current when the next drive starts, when
+\ the road scene ends and when the city card opens, so sample those as well.
+: blurb-log-road-start amend main-event-road-start
+    blurb-log-tick
+;
+last to main-event-road-start
+
+: blurb-log-road-end amend main-event-road-end
+    blurb-log-tick
+;
+last to main-event-road-end
+
+: blurb-log-cyoa amend main-event-cyoa-start
+    blurb-log-tick
+;
+last to main-event-cyoa-start
+

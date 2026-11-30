@@ -111,6 +111,19 @@ Functions without a hotkey live on the panel as one-click buttons.
 
 ---
 
+## Scrolling text log (for external tools)
+
+The road-driving screen writes its bottom-left scrolling text to a plain text file so external tools can read every line:
+
+- Path: `%APPDATA%\.madgarden\DR2C\dr2c-blurb.log` (the same folder as `gstats.save`).
+- Samples are taken on the callbacks this build actually delivers: road start, the road periodic event (roughly every 2-8 seconds, paced by the game), driving resume (console closed / screen restored), road end and the city event card. Each sample reads `blurbtext@` and appends the line only when it changed; nothing is written while the text stays the same.
+- Note: this build never dispatches `main-event-road-tick` while driving and gives Deathforth code no per-frame callback (verified with heartbeat probes), so a line that appears and is replaced between two samples can be missed. The newest line usually stays on screen, so the next sample picks it up.
+- Format: the first line is a `#` header; after that, one ASCII line per new blurb, LF line endings, oldest first. Bytes outside printable ASCII (the game's colour codes) are written as `?`.
+- The file is capped: after it passes 60000 bytes it is trimmed back to the last 30000 bytes.
+- It is a separate new file — no save file is created, modified or overwritten. Only driving-screen lines are captured; event-card text is not.
+
+---
+
 ## Installation
 
 1. Close the game first.
